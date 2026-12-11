@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shikha &amp; Ankit — Family Photo Upload Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/admin.css" />
+</head>
+<body>
+  <!-- First-Time Setup Screen (shown only if Supabase keys are not set yet) -->
+  <section id="setupView" class="center-screen hidden">
+    <div class="setup-card">
+      <div class="login-crest">S &amp; A</div>
+      <p class="eyebrow">One-Time Setup for GitHub Pages</p>
+      <h1 class="login-title">Connect Free Photo Storage</h1>
+      <p class="login-desc">
+        Once you connect a free Supabase project, Shikha, Ankit, and family can upload photos from any phone or laptop — no coding needed!
+      </p>
+
+      <ol class="setup-steps">
+        <li>
+          Create a free project at <strong>supabase.com</strong>.
+        </li>
+        <li>
+          Open <strong>SQL Editor</strong> in Supabase, paste the contents of <code>supabase_setup.sql</code>, and click <strong>Run</strong>.
+        </li>
+        <li>
+          Go to <strong>Authentication &rarr; Users</strong> in Supabase and add logins for Shikha, Ankit, and yourself (click <em>Add user</em>).
+        </li>
+        <li>
+          Copy your <strong>Project URL</strong> and <strong>anon public key</strong> from <strong>Project Settings &rarr; API</strong> and paste them into <code>config.js</code> (or test them below right now).
+        </li>
+      </ol>
+
+      <form id="quickConfigForm" class="login-form">
+        <label class="field">
+          <span>Supabase Project URL</span>
+          <input type="url" id="setupUrlInput" placeholder="https://your-project-id.supabase.co" required />
+        </label>
+        <label class="field">
+          <span>Supabase Anon Public Key</span>
+          <input type="text" id="setupKeyInput" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." required />
+        </label>
+        <button type="submit" class="btn-maroon btn-full">Save &amp; Continue to Sign In</button>
+      </form>
+
+      <div class="login-footer">
+        <a href="index.html" class="back-public-link">&larr; Preview Public Wedding Site</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Friendly Family Login View -->
+  <section id="loginView" class="center-screen hidden">
+    <div class="login-card">
+      <div class="login-crest">S &amp; A</div>
+      <p class="eyebrow">Family Photo Studio</p>
+      <h1 class="login-title">Shikha &amp; Ankit</h1>
+      <p class="login-desc">Sign in to add photos to any wedding event or create a new folder.</p>
+
+      <form id="loginForm" class="login-form">
+        <div class="field">
+          <span>Who is uploading today?</span>
+          <div class="member-chips" id="memberChips">
+            <button type="button" class="chip active" data-member="Shikha">Shikha</button>
+            <button type="button" class="chip" data-member="Ankit">Ankit</button>
+            <button type="button" class="chip" data-member="Family">Family</button>
+          </div>
+          <input type="text" id="memberNameInput" value="Shikha" placeholder="Your first name" required />
+        </div>
+
+        <label class="field">
+          <span>Email</span>
+          <input type="email" id="emailInput" placeholder="your@email.com" autocomplete="email" required />
+        </label>
+
+        <label class="field">
+          <span>Password</span>
+          <div class="password-wrap">
+            <input type="password" id="passwordInput" placeholder="Enter your password" autocomplete="current-password" required />
+            <button type="button" id="togglePasswordBtn" class="toggle-pw-btn" aria-label="Show password">Show</button>
+          </div>
+        </label>
+
+        <p id="loginError" class="form-error hidden"></p>
+
+        <button type="submit" id="loginSubmitBtn" class="btn-maroon btn-full">Open Upload Studio</button>
+      </form>
+
+      <div class="login-footer">
+        <a href="index.html" class="back-public-link">&larr; View Public Wedding Gallery</a>
+        <button type="button" id="resetConfigBtn" class="link-subtle hidden">Change Supabase Connection</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Admin Dashboard -->
+  <div id="dashboardView" class="admin-shell hidden">
+    <header class="admin-topbar">
+      <div class="topbar-left">
+        <div class="topbar-crest">S &amp; A</div>
+        <div>
+          <h1 class="topbar-title">Shikha &amp; Ankit &mdash; Photo Upload Studio</h1>
+          <p class="topbar-sub">
+            Signed in as <strong id="signedInMember">Family</strong> &bull; Step 1: Pick an event &bull; Step 2: Add photos
+          </p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <a href="index.html" target="_blank" rel="noopener" class="btn-outline-gold">View Wedding Site &#8599;</a>
+        <button id="logoutBtn" type="button" class="btn-ghost">Sign Out</button>
+      </div>
+    </header>
+
+    <!-- One-click Sample Importer Banner (shown only when 0 photos exist in Supabase) -->
+    <div id="seedPromptBanner" class="seed-banner hidden">
+      <div>
+        <strong>Your gallery folders are ready!</strong>
+        <span>Want to load the 9 sample event photos right now so the live site shows all events immediately?</span>
+      </div>
+      <button id="importSeedsBtn" type="button" class="btn-maroon btn-sm">Load 9 Sample Photos</button>
+    </div>
+
+    <div class="admin-layout">
+      <!-- Step 1: Pick or Create Event Folder -->
+      <aside class="folders-sidebar">
+        <div class="sidebar-head">
+          <div>
+            <p class="eyebrow">Step 1 &bull; Pick an Event</p>
+            <h2>Event Folders</h2>
+          </div>
+          <button id="newFolderBtn" type="button" class="btn-maroon btn-sm">+ New Event</button>
+        </div>
+        <p class="sidebar-note">
+          Any new event folder or photo you add appears on the wedding website immediately.
+        </p>
+        <div id="foldersList" class="folders-list"></div>
+      </aside>
+
+      <!-- Step 2: Upload & Manage Photos -->
+      <main class="workspace" id="workspace">
+        <div id="emptyWorkspace" class="empty-workspace hidden">
+          <h2>Pick an event on the left to start</h2>
+          <p>Or click <strong>+ New Event</strong> to create a brand-new folder.</p>
+        </div>
+
+        <div id="activeEventPanel" class="hidden">
+          <section class="event-banner-card">
+            <div class="event-banner-info">
+              <div class="banner-badges">
+                <span class="badge-gold" id="activeChapterBadge">Chapter I</span>
+                <span class="badge-status" id="activeVisibilityBadge">Live on Wedding Site</span>
+              </div>
+              <h2 id="activeEventName" class="active-event-title">Siddhant</h2>
+              <p id="activeEventSubtitle" class="active-event-sub"></p>
+            </div>
+            <div class="event-banner-actions">
+              <button id="editEventBtn" type="button" class="btn-outline-gold btn-sm">Rename / Edit</button>
+              <button id="deleteEventBtn" type="button" class="btn-danger-outline btn-sm">Delete Event</button>
+            </div>
+          </section>
+
+          <!-- Big Non-Tech Friendly Upload Card -->
+          <section class="upload-card">
+            <div class="upload-step-head">
+              <p class="eyebrow">Step 2 &bull; Add Photos to <span id="step2EventName">Event</span></p>
+              <h3>Upload from Phone or Computer</h3>
+            </div>
+
+            <div class="upload-controls-row">
+              <label class="inline-field">
+                <span>Short Caption / Memory (optional)</span>
+                <input type="text" id="batchCaptionInput" placeholder="e.g., Everyone dancing at Sangeet!" />
+              </label>
+              <label class="inline-field">
+                <span>Your Name</span>
+                <input type="text" id="uploadedByInput" placeholder="Shikha / Ankit / Family" />
+              </label>
+            </div>
+
+            <div id="dropZone" class="drop-zone">
+              <input type="file" id="photoFileInput" accept="image/*" multiple hidden />
+              <div class="drop-icon">&#128248;</div>
+              <h4>Tap below to pick photos for <span id="dropEventLabel">this event</span></h4>
+              <p>You can select 10, 20, or 50 photos at once. We automatically optimize them so they upload fast!</p>
+              <button id="browsePhotosBtn" type="button" class="btn-maroon btn-lg-upload">
+                Select Photos to Upload
+              </button>
+              <label class="original-toggle">
+                <input type="checkbox" id="keepOriginalCheck" />
+                <span>Also keep full camera-size original (slower upload, uses more storage)</span>
+              </label>
+            </div>
+
+            <!-- Live Visual Upload Queue -->
+            <div id="uploadQueueWrap" class="upload-queue-wrap hidden">
+              <div class="progress-meta">
+                <span id="uploadProgressText">Preparing photos...</span>
+                <span id="uploadProgressPct">0%</span>
+              </div>
+              <div class="progress-bar">
+                <div id="uploadProgressFill" class="progress-fill"></div>
+              </div>
+              <div id="uploadQueueList" class="upload-queue-list"></div>
+            </div>
+          </section>
+
+          <!-- Uploaded Photos Grid -->
+          <section class="photos-section">
+            <div class="photos-section-head">
+              <h3>Photos in <span id="gridEventTitle">Event</span> (<span id="gridPhotoCount">0</span>)</h3>
+            </div>
+            <div id="adminPhotosGrid" class="admin-photos-grid"></div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Create / Edit Event Modal -->
+  <div id="eventModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" id="eventModalBackdrop"></div>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="eventModalTitle">New Event Folder</h3>
+        <button id="closeEventModalBtn" type="button" class="icon-btn">&times;</button>
+      </div>
+      <form id="eventModalForm" class="modal-form">
+        <input type="hidden" id="modalEventId" />
+        <label class="field">
+          <span>Event Name *</span>
+          <input type="text" id="modalEventName" placeholder="e.g., Reception, Cocktail Night, Griha Pravesh" required />
+        </label>
+        <label class="field">
+          <span>Short Tagline (optional)</span>
+          <input type="text" id="modalEventSubtitle" placeholder="e.g., An Evening of Joy &amp; Toasts" />
+        </label>
+        <div class="field-row">
+          <label class="field">
+            <span>Chapter Label</span>
+            <input type="text" id="modalEventChapter" placeholder="e.g., Chapter X" />
+          </label>
+          <label class="field">
+            <span>Date (optional)</span>
+            <input type="text" id="modalEventDate" placeholder="e.g., Dec 2026" />
+          </label>
+        </div>
+        <label class="checkbox-field">
+          <input type="checkbox" id="modalEventVisible" checked />
+          <span>Show this event on the Public Wedding Site</span>
+        </label>
+        <div class="modal-actions">
+          <button id="cancelEventModalBtn" type="button" class="btn-ghost">Cancel</button>
+          <button type="submit" class="btn-maroon">Save Event Folder</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="js/seed_data.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

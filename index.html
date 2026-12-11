@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Shikha &amp; Ankit — Wedding Memories</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/wedding.css" />
+</head>
+<body>
+  <canvas id="petalsCanvas" class="petals-canvas" aria-hidden="true"></canvas>
+
+  <!-- Minimal Glass Header -->
+  <header class="site-header" id="siteHeader">
+    <div class="header-inner">
+      <a href="#hero" class="brand-monogram" aria-label="Back to top">
+        <span class="monogram-crest">S &amp; A</span>
+        <span class="brand-sub">Shikha &amp; Ankit</span>
+      </a>
+
+      <div class="header-center" id="activeChapterPill">
+        <span class="chapter-pill-dot"></span>
+        <span id="headerEventLabel">The Wedding Album</span>
+      </div>
+
+      <nav class="header-actions">
+        <button class="btn-outline-gold btn-sm" id="openChaptersBtn" type="button">
+          Events
+        </button>
+        <a href="admin.html" class="btn-maroon btn-sm">Add Photos</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Slide-over Events Drawer -->
+  <aside class="chapters-drawer" id="chaptersDrawer" aria-hidden="true">
+    <div class="drawer-backdrop" id="drawerBackdrop"></div>
+    <div class="drawer-panel">
+      <div class="drawer-head">
+        <div>
+          <p class="eyebrow">Wedding Chapters</p>
+          <h2 class="drawer-title">Celebration Timeline</h2>
+        </div>
+        <button class="icon-close" id="closeChaptersBtn" aria-label="Close chapters menu">&times;</button>
+      </div>
+      <div class="drawer-list" id="drawerEventList"></div>
+      <div class="drawer-footer">
+        <a href="admin.html" class="drawer-admin-link">Family Photo Upload Studio &rarr;</a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Floating Vertical Event Rail -->
+  <nav class="vertical-rail" id="verticalRail" aria-label="Event navigation">
+    <button class="rail-arrow" id="prevEventBtn" title="Previous Event" aria-label="Previous Event">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 15l-6-6-6 6"/></svg>
+    </button>
+    <div class="rail-dots" id="railDots"></div>
+    <button class="rail-arrow" id="nextEventBtn" title="Next Event" aria-label="Next Event">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+  </nav>
+
+  <!-- Main Vertical Scroll Container -->
+  <main id="weddingScroll" class="wedding-scroll">
+    <section id="hero" class="hero-section event-snap-section" data-event-index="-1">
+      <div class="hero-ornament-top" aria-hidden="true">
+        <svg viewBox="0 0 320 48" class="mandala-divider">
+          <path d="M20 24 H125 M195 24 H300" stroke="currentColor" stroke-width="1" opacity="0.55"/>
+          <path d="M160 6 C168 16, 178 16, 186 24 C178 32, 168 32, 160 42 C152 32, 142 32, 134 24 C142 16, 152 16, 160 6 Z" fill="none" stroke="currentColor" stroke-width="1.2"/>
+          <circle cx="160" cy="24" r="4" fill="currentColor"/>
+          <circle cx="134" cy="24" r="2" fill="currentColor"/>
+          <circle cx="186" cy="24" r="2" fill="currentColor"/>
+        </svg>
+      </div>
+
+      <div class="hero-card">
+        <p class="hero-kicker">Shubh Vivah &bull; Forever Together</p>
+        <h1 class="hero-names">
+          <span>Shikha</span>
+          <span class="hero-amp">&amp;</span>
+          <span>Ankit</span>
+        </h1>
+        <p class="hero-subtitle">
+          A curated keepsake of sacred rituals, joyous colours, music, laughter, and the moments that united two hearts forever.
+        </p>
+
+        <div class="hero-pills" id="heroEventPills"></div>
+
+        <div class="hero-cta-row">
+          <button class="btn-maroon btn-lg" id="startJourneyBtn" type="button">
+            Begin the Celebration
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="scroll-cue" aria-hidden="true">
+        <span>Scroll down for events &bull; Scroll sideways for photos</span>
+        <div class="scroll-line"></div>
+      </div>
+    </section>
+
+    <div id="eventsContainer"></div>
+
+    <footer class="wedding-footer event-snap-section" id="closingFooter" data-event-index="999">
+      <div class="footer-ornament">
+        <p class="footer-script">With Love &amp; Gratitude</p>
+        <h2 class="footer-couple">Shikha &amp; Ankit</h2>
+        <p class="footer-note">
+          Thank you for celebrating every ritual and memory with our families.
+        </p>
+        <div class="footer-actions">
+          <button class="btn-outline-gold" id="backToTopBtn" type="button">Back to Top &uarr;</button>
+          <a href="admin.html" class="btn-maroon">Upload More Memories</a>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Full-Size Swipeable Lightbox -->
+  <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="lightbox-backdrop" id="lightboxBackdrop"></div>
+
+    <div class="lightbox-topbar">
+      <div class="lightbox-meta">
+        <span class="lightbox-event" id="lbEventName">Haldi</span>
+        <span class="lightbox-counter" id="lbCounter">1 / 1</span>
+      </div>
+      <div class="lightbox-top-actions">
+        <a id="lbDownloadBtn" href="#" download target="_blank" rel="noopener" class="lb-action-btn" title="Open or Save Full-Size Photo">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Full Size</span>
+        </a>
+        <button class="lb-close-btn" id="lbCloseBtn" aria-label="Close full-size view">&times;</button>
+      </div>
+    </div>
+
+    <div class="lightbox-stage" id="lbStage">
+      <button class="lb-nav lb-prev" id="lbPrevBtn" aria-label="Previous photo">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+
+      <div class="lightbox-track" id="lbTrack">
+        <figure class="lightbox-figure" id="lbFigure">
+          <div class="lb-spinner" id="lbSpinner"></div>
+          <img id="lbImage" src="" alt="" draggable="false" />
+        </figure>
+      </div>
+
+      <button class="lb-nav lb-next" id="lbNextBtn" aria-label="Next photo">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+    </div>
+
+    <div class="lightbox-bottom">
+      <div class="lb-caption-wrap">
+        <p class="lb-caption" id="lbCaption"></p>
+        <p class="lb-byline" id="lbByline"></p>
+      </div>
+      <p class="lb-swipe-hint">Swipe left or right &bull; Use arrow keys</p>
+      <div class="lb-filmstrip" id="lbFilmstrip"></div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="js/seed_data.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/public.js"></script>
+</body>
+</html>
