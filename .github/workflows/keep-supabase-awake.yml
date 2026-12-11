@@ -1,0 +1,18 @@
+name: Keep Supabase Awake
+
+on:
+  schedule:
+    # Run once every day at 04:00 UTC (09:30 IST) to prevent 7-day inactivity pausing
+    - cron: "0 4 * * *"
+  workflow_dispatch:
+
+jobs:
+  ping-supabase:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Query Supabase events table
+        run: |
+          curl -sfS \
+            -H "apikey: sb_publishable_ERBDf0Jn8199hoZ79iuurg_9bp7HT5e" \
+            "https://lmfzkgdqnefwsauiymrr.supabase.co/rest/v1/events?select=id&limit=1"
+          echo ""
